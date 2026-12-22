@@ -6,11 +6,7 @@ app_name = 'blog'
 
 urlpatterns = [
     path('', views.index, name='index'),
-    # Создание и редактирование обрабатываются отдельными функциями.
     path('posts/create/', views.create_post, name='create_post'),
-    # Можно лучше:
-    # В будущем у нас могут появиться еще маршруты использующие `id`,
-    # лучше сразу дать имя `post_id`, чтобы не запутаться.
     path(
         'posts/<int:post_id>/',
         views.post_detail,
@@ -26,7 +22,6 @@ urlpatterns = [
         views.delete_post,
         name='delete_post',
     ),
-    # Маршруты комментариев: добавление, редактирование и удаление.
     path(
         'posts/<int:post_id>/comment/',
         views.add_comment,
@@ -47,7 +42,6 @@ urlpatterns = [
         views.category_posts,
         name='category_posts',
     ),
-    # Публичный профиль по логину и форма редактирования своего профиля.
     path(
         'profile/<str:username>/',
         views.profile,

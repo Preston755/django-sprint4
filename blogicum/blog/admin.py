@@ -6,20 +6,27 @@ from core.constants import ADMIN_POSTS_BY_PAGE
 from .models import Category, Comment, Location, Post, User
 
 
+@admin.action(
+    description='Опубликовать выбранные объекты',
+    permissions=('change',),
+)
+def publish(modeladmin, request, queryset):
+    count = queryset.update(is_published=True)
+    modeladmin.message_user(request, f'Опубликовано объектов: {count}')
+
+
+@admin.action(
+    description='Снять выбранные объекты с публикации',
+    permissions=('change',),
+)
+def unpublish(modeladmin, request, queryset):
+    count = queryset.update(is_published=False)
+    modeladmin.message_user(request, f'Снято с публикации: {count}')
+
+
 admin.site.unregister(User)
-# Можно лучше:
-# Так же можно рассказать, как убрать раздел групп, из админки,
-# нужно импортировать её и выполнить следующий код:
-# В этой версии сохраняем стандартный раздел групп пользователей.
 
 
-# Можно лучше:
-# Можно рассказать студентам об админке пользователя, что
-# admin.ModelAdmin не подходит для модели User и нужно использовать
-# UserAdmin из django.contrib.auth.admin, можно импортировать его
-# как as BaseUserAdmin, тогда в ней будут возможности стандартной админки
-# пользователя + мы сможем её изменять и выводить свои поля к примеру
-# кол-во постов у пользователя.
 @admin.register(User)
 class UserAdmin(BaseUserAdmin):
     list_display = (
@@ -27,33 +34,22 @@ class UserAdmin(BaseUserAdmin):
         'first_name', 'last_name', 'posts_count',
     )
     search_fields = ('username', 'email')
-    list_filter = ('username', 'email')
-    # Можно рассказать как указать другое поле для ссылки на объект,
-    # а не первое в list_display, а то и несколько полей, вдь это перечисление.
     list_display_links = ('username', 'id')
-    fieldsets = (
-        (None, {'fields': ('username', 'email', 'password')}),
-        ('Личная информация', {'fields': ('first_name', 'last_name')}),
-    )
 
     def get_queryset(self, request):
-        # Считаем посты каждого пользователя в общем запросе, а не по одному.
+        # Подсчитываем количество постов каждого пользователя.
         return super().get_queryset(request).annotate(
             posts_total=Count('posts')
         )
 
-    # Можно лучше:
-    # Для того чтобы изменить описание можно использовать декоратор
-    # ordering позволяет сортировать список по рассчитанному числу постов.
     @admin.display(description='Постов у пользователя', ordering='posts_total')
     def posts_count(self, obj):
         return obj.posts_total
 
 
-# Можно лучше:
-# Можно рассказать о декораторе для регистрации админок.
 @admin.register(Post)
 class PostAdmin(admin.ModelAdmin):
+    actions = (publish, unpublish)
     search_fields = ('text',)
     list_display = (
         'id', 'title', 'author', 'text', 'category',
@@ -68,6 +64,7 @@ class PostAdmin(admin.ModelAdmin):
 
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
+    actions = (publish, unpublish)
     search_fields = ('title',)
     list_display = (
         'pk', 'title', 'description',
@@ -80,18 +77,12 @@ class CategoryAdmin(admin.ModelAdmin):
 
 @admin.register(Location)
 class LocationAdmin(admin.ModelAdmin):
+    actions = (publish, unpublish)
     search_fields = ('name',)
     list_display = ('pk', 'name', 'is_published', 'created_at')
-    # Название места можно изменять прямо в списке админки.
     list_editable = ('name', 'is_published')
     list_filter = ('created_at',)
     empty_value_display = '-пусто-'
 
 
-# Можно лучше:
-# Можно написать полноценные классы ModelAdmin.
-#
-# Надо исправить:
-# Все (Category, Location, Post) модели должны быть зарегистрированы.
-# В финальной версии также регистрируем модель комментариев.
 admin.site.register(Comment)

@@ -18,7 +18,6 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    # Bootstrap для отображения форм в готовых шаблонах.
     'django_bootstrap5',
     'blog.apps.BlogConfig',
     'pages.apps.PagesConfig',
@@ -37,7 +36,6 @@ MIDDLEWARE = [
 
 ROOT_URLCONF = 'blogicum.urls'
 
-# Путь к папке с готовыми шаблонами финальной версии проекта.
 TEMPLATES_DIR = BASE_DIR / 'templates'
 
 TEMPLATES = [
@@ -82,13 +80,8 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
-# Надо исправить:
-# По ТЗ админка на русском обязательна, так что нужно тут установить ru-RU.
 LANGUAGE_CODE = 'ru-RU'
 
-# Можно лучше:
-# Так же предлагаем найти тут свой город или Москву -
-# https://en.wikipedia.org/wiki/List_of_tz_database_time_zones
 TIME_ZONE = 'Europe/Saratov'
 
 USE_I18N = True
@@ -103,19 +96,14 @@ STATICFILES_DIRS = [os.path.join(BASE_DIR, 'static')]
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-# URL и каталог файлов, загруженных пользователями (изображений).
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
-# Куда направлять гостя для входа и куда перейти после авторизации.
 LOGIN_URL = 'login'
 LOGIN_REDIRECT_URL = 'blog:index'
-# После выхода возвращаем пользователя на главную страницу.
 LOGOUT_REDIRECT_URL = 'blog:index'
 
-# Собственная страница ошибки при неудачной CSRF-проверке.
 CSRF_FAILURE_VIEW = 'pages.views.csrf_failure'
 
-# Письма записываются в файлы вместо отправки на реальный почтовый сервер.
 EMAIL_BACKEND = 'django.core.mail.backends.filebased.EmailBackend'
 EMAIL_FILE_PATH = BASE_DIR / 'sent_emails'
